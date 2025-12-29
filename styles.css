@@ -1,8 +1,277 @@
-/*
+.calendar-view {
+    /* Colors */
+    --cv-primary-color: #fff;
+    --cv-secondary-color: #777;
+    --cv-time-background-color: rgba(255, 255, 255, 0.09);
+    --cv-event-background-color: var(--background-primary);
+    --cv-grid-line-color: #ddd;
+    --cv-current-time-color: #f66;
+  
+    /* Spacing */
+    --cv-calendar-padding: 8px;
+    --cv-event-padding: 5px;
+  
+    /* Sizes */
+    --cv-calendar-height: 100px;
+    --cv-header-time-size: 42px;
+    --cv-calendar-label-size: 20px;
+    --cv-calendar-line-height: calc(var(--cv-calendar-height) - var(--cv-calendar-label-size) - 8px);
+    --cv-event-height: 60px;
+  
+    background-color: var(--background-primary);
+    display: flex;
+    flex-wrap: wrap;
+    overflow: hidden;
+    border: 1px solid var(--cv-time-background-color);
+    border-radius: 8px;
+  
+    button {
+      background-color: var(--interactive-normal);
+      border: 1px solid var(--background-modifier-border);
+      color: var(--text-normal);
+      padding: 5px 8px;
+      gap: 4px;
+      border-radius: 6px;
+      font-size: 13px;
+      height: 2em;
+      cursor: pointer;
+      transition: background-color 0.15s, border-color 0.15s;
+  
+      &:hover {
+        background: linear-gradient(var(--background-modifier-hover), var(--background-modifier-hover)), var(--interactive-normal);
+        border-color: var(--background-modifier-border-hover);
+      }
+  
+      &:active {
+        background-color: var(--background-modifier-active);
+      }
+  
+      img {
+        cursor: pointer !important;
+      }
+    }
+  
+    .calendar__container {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      flex-grow: 1;
+    }
+  
+    .header {
+      position: relative;
+      display: flex;
+      align-items: center;
+      background-color: var(--cv-time-background-color);
+      padding: var(--cv-calendar-padding);
 
-This CSS file will be included with your plugin, and
-available in the app when your plugin is enabled.
-
-If your plugin does not need CSS, delete this file.
-
-*/
+      .calendar-link-section,
+      .clock-section,
+      .date-section {
+        display: flex;
+        flex-grow: 1;
+      }
+  
+      .calendar-link-section {
+        justify-content: start;
+        margin-left: calc(2*var(--cv-calendar-padding));
+  
+        a {
+          color: var(--text-normal);
+          font-size: var(--cv-calendar-label-size);
+          text-transform: uppercase;
+        }
+      }
+  
+      .clock-section {
+        flex-direction: column;
+        align-items: center;
+        font-family: system-ui;
+  
+        .time {
+          color: var(--text-normal);
+          font-size: var(--cv-header-time-size);
+          line-height: var(--cv-header-time-size);
+          text-align: right;
+        }
+  
+        .ampm {
+          color: var(--text-normal);
+          margin-left: 6px;
+          font-size: var(--cv-calendar-label-size);
+          text-align: left;
+        }
+  
+        .alt-clock {
+          color: var(--cv-secondary-color);
+          font-size: var(--cv-calendar-label-size);
+          text-align: center;
+        }
+      }
+  
+      .date-section {
+        flex-direction: column;
+        align-items: end;
+        margin-right: calc(2*var(--cv-calendar-padding));
+        color: var(--text-normal);
+        font-family: system-ui;
+        font-size: var(--cv-calendar-label-size);
+        text-transform: uppercase;
+      }
+    }
+  
+    .calendar__main {
+      position: relative;
+      width: 100%;
+  
+      #calendar-grid__markers-container {
+        height: var(--cv-calendar-height);
+      }
+  
+      #calendar-grid__events-container {
+        position: absolute;
+        top: calc(var(--cv-calendar-label-size) * var(--line-height-customize));
+      }
+  
+      .calendar-grid__marker {
+        position: absolute;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 100px;
+  
+        &.now {
+          --cv-grid-line-color: var(--cv-current-time-color);
+          z-index: 10;
+          width: auto;
+          translate: 49px -12px;
+          padding-top: 12px;
+        }
+  
+        .hour-title {
+          color: var(--cv-secondary-color);
+          min-height: calc(var(--cv-calendar-label-size) * var(--line-height-customize));
+          font-family: system-ui;
+          font-size: var(--cv-calendar-label-size);
+          text-align: center;
+        }
+    
+        .line {
+          border-left: 1px solid var(--cv-grid-line-color);
+          width: 0;
+          height: var(--cv-calendar-line-height);
+        }
+        &.sub-marker .line {
+            border-left: 1px dotted var(--cv-secondary-color);
+        }
+    
+        .line-endpoint {
+          position: absolute;
+          top: calc(var(--cv-calendar-label-size) * var(--line-height-customize));
+          background-color: var(--cv-grid-line-color);
+          border-radius: 6px;
+          width: 10px;
+          height: 10px;
+        }
+      }
+  
+      .event-wrapper {
+        position: absolute;
+  
+        .event {
+          height: var(--cv-event-height);
+          padding: var(--cv-event-padding);
+          background-color: var(--cv-event-background-color);
+          color: var(--text-muted);
+          border: 2px solid var(--text-muted);
+          border-radius: 8px;
+          overflow: hidden;
+          cursor: pointer;
+          z-index: 1;
+          transition: height 0.15s;
+          white-space: nowrap;
+          text-overflow: ellipsis ellipsis;
+  
+          &.condense {
+              height: calc(var(--cv-event-height) / 2);
+          }
+  
+          &:hover {
+              height: var(--cv-event-height);
+              z-index: 5;
+          }
+    
+          b {
+            color: var(--color-accent);
+          }
+        }
+  
+        .buttons {
+          position: absolute;
+          display: flex;
+          top: -20px;
+          right: 0;
+          margin-top: 2px;
+          gap: 2px;
+          justify-content: right;
+        }
+      }
+    }
+  
+    .calendar__footer {
+      position: absolute;
+      display: flex;
+      justify-content: space-between;
+      bottom: 0;
+      width: 100%;
+      padding: var(--cv-calendar-padding);
+  
+      #left-buttons, #right-buttons {
+        display: flex;
+        flex-direction: row;
+        gap: var(--cv-calendar-padding);
+        opacity: 100%;
+        transition: opacity 0.15s;
+      }
+    }
+    
+    .hide {
+      display: none !important;
+      opacity: 0;
+    }
+    
+    .flex {
+      display: flex;
+    }
+    
+    .grow {
+      flex-grow: 1;
+    }
+    
+    .center {
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .justify-center {
+      justify-content: center;
+    }
+    
+    .justify-end {
+      justify-content: end;
+    }
+    
+    .align-center {
+      align-items: center;
+    }
+    .align-end {
+      align-items: end;
+    }
+    
+    .column {
+      flex-direction: column;
+    }
+    .row {
+      flex-direction: row;
+    }
+  }
